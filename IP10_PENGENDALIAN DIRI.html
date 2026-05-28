@@ -1,0 +1,1033 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>The Leader's Thermostat</title>
+    <style>
+        /* === NEOBRUTALISM GEN-Z PALETTE === */
+        :root {
+            --bg-main: #f4f0ec;
+            --primary: #7b2cbf; /* Deep Purple */
+            --secondary: #ff006e; /* Vibrant Pink */
+            --accent: #ffbe0b; /* Bright Yellow */
+            --success: #06d6a0; /* Mint Green */
+            --info: #3a86ff; /* Bright Blue */
+            --danger: #e63946; /* Red */
+            --text-dark: #14213d;
+            --text-light: #ffffff;
+            --border-thick: 4px solid var(--text-dark);
+            --shadow-hard: 6px 6px 0px var(--text-dark);
+            --shadow-hard-hover: 2px 2px 0px var(--text-dark);
+            --radius: 12px;
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-main);
+            background-image: radial-gradient(var(--text-dark) 1px, transparent 1px);
+            background-size: 30px 30px;
+            color: var(--text-dark);
+            display: flex;
+            justify-content: center;
+            align-items: flex-start; /* Allow scrolling naturally */
+            min-height: 100vh;
+            line-height: 1.5;
+        }
+
+        /* === MAIN CONTAINER === */
+        .app-container {
+            background: #ffffff;
+            width: 100%;
+            max-width: 480px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            border-left: var(--border-thick);
+            border-right: var(--border-thick);
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        @media (min-width: 481px) {
+            .app-container {
+                min-height: 95vh;
+                margin: 20px 0;
+                border: var(--border-thick);
+                border-radius: 20px;
+                box-shadow: 10px 10px 0px rgba(0,0,0,0.1);
+            }
+        }
+
+        /* === SCREENS === */
+        .screen {
+            display: none;
+            flex-direction: column;
+            flex: 1;
+            padding: 24px;
+            overflow-y: auto;
+        }
+        .screen.active {
+            display: flex;
+            animation: fadeIn 0.4s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* === TYPOGRAPHY & BUTTONS === */
+        h1, h2, h3 { font-weight: 900; letter-spacing: -0.5px; margin-bottom: 15px; }
+        .text-center { text-align: center; }
+        
+        .btn {
+            background: var(--primary);
+            color: var(--text-light);
+            border: var(--border-thick);
+            padding: 16px;
+            font-size: 16px;
+            font-weight: 800;
+            border-radius: var(--radius);
+            cursor: pointer;
+            transition: all 0.1s ease;
+            box-shadow: var(--shadow-hard);
+            width: 100%;
+            margin-bottom: 16px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .btn:active {
+            transform: translate(4px, 4px);
+            box-shadow: var(--shadow-hard-hover);
+        }
+        .btn-secondary { background: var(--secondary); }
+        .btn-accent { background: var(--accent); color: var(--text-dark); }
+
+        .input-group { margin-bottom: 20px; }
+        label { font-weight: 800; display: block; margin-bottom: 5px; font-size: 14px; }
+        input {
+            width: 100%;
+            padding: 14px;
+            border: var(--border-thick);
+            border-radius: var(--radius);
+            font-size: 16px;
+            font-weight: 700;
+            background: #fff;
+            box-shadow: inset 2px 2px 0px rgba(0,0,0,0.05);
+        }
+        input:focus { outline: none; border-color: var(--info); }
+
+        /* === GATEWAY & BRIEFING === */
+        .hero-icon { font-size: 80px; text-align: center; margin-bottom: 10px; animation: float 3s ease-in-out infinite; }
+        @keyframes float { 0% { transform: translateY(0); } 50% { transform: translateY(-10px); } 100% { transform: translateY(0); } }
+        
+        .hook-box {
+            background: var(--accent);
+            border: var(--border-thick);
+            padding: 15px;
+            border-radius: var(--radius);
+            font-weight: 700;
+            font-size: 14px;
+            margin-bottom: 25px;
+            box-shadow: 4px 4px 0px var(--text-dark);
+            transform: rotate(-1deg);
+        }
+
+        .footer {
+            margin-top: auto;
+            text-align: center;
+            font-size: 12px;
+            font-weight: 800;
+            padding: 20px 0 10px 0;
+            color: #555;
+            text-transform: uppercase;
+        }
+
+        .objective-box {
+            background: var(--info);
+            color: white;
+            border: var(--border-thick);
+            padding: 20px;
+            border-radius: var(--radius);
+            margin-bottom: 25px;
+            box-shadow: 4px 4px 0px var(--text-dark);
+        }
+        .objective-box ul { margin-left: 20px; margin-top: 10px; font-weight: 600; }
+
+        /* === GAMEPLAY UI === */
+        .game-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            background: var(--text-dark);
+            color: white;
+            padding: 10px 15px;
+            border-radius: 10px;
+        }
+        .btn-icon { background: none; border: none; font-size: 24px; cursor: pointer; padding: 0;}
+        
+        .progress-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+            font-weight: 800;
+        }
+        .progress-container {
+            flex: 1;
+            background: #eee;
+            border: 3px solid var(--text-dark);
+            border-radius: 20px;
+            height: 24px;
+            overflow: hidden;
+            position: relative;
+        }
+        .progress-bar {
+            background: var(--success);
+            height: 100%;
+            width: 0%;
+            transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        .stat-card {
+            border: var(--border-thick);
+            border-radius: var(--radius);
+            padding: 15px 10px;
+            text-align: center;
+            font-weight: 900;
+            box-shadow: 4px 4px 0px var(--text-dark);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        .stat-card.safety { background: #e0fbfc; }
+        .stat-card.stress { background: #ffe5ec; }
+        .stat-val { font-size: 24px; margin-top: 5px; color: var(--primary); }
+
+        /* Story & Scenario */
+        .story-context {
+            background: #2b2d42;
+            color: white;
+            padding: 10px 15px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 700;
+            margin-bottom: 10px;
+            display: inline-block;
+        }
+        .scenario-card {
+            background: var(--accent);
+            padding: 20px;
+            border: var(--border-thick);
+            border-radius: var(--radius);
+            margin-bottom: 15px;
+            font-size: 15px;
+            font-weight: 700;
+            box-shadow: 4px 4px 0px var(--text-dark);
+        }
+
+        /* Hint System */
+        .hint-btn {
+            background: none;
+            border: none;
+            color: var(--primary);
+            font-weight: 800;
+            font-size: 14px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            margin-bottom: 15px;
+            text-decoration: underline;
+        }
+        .hint-content {
+            display: none;
+            background: #fff3cd;
+            border: 2px dashed #ffc107;
+            padding: 10px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: #856404;
+        }
+
+        /* Choices */
+        .choice-btn {
+            background: white;
+            color: var(--text-dark);
+            border: var(--border-thick);
+            padding: 16px;
+            border-radius: var(--radius);
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            text-align: left;
+            margin-bottom: 12px;
+            transition: all 0.2s;
+            box-shadow: 4px 4px 0px var(--text-dark);
+            line-height: 1.4;
+        }
+        .choice-btn:hover { background: #f8f9fa; }
+        .choice-btn:active { transform: translate(4px, 4px); box-shadow: 0px 0px 0px; }
+
+        /* === BADGE SYSTEM === */
+        .badges-wrapper {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        .badge {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            border: 3px solid var(--text-dark);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 24px;
+            background: #ddd;
+            filter: grayscale(100%);
+            opacity: 0.5;
+            transition: all 0.5s;
+            position: relative;
+        }
+        .badge.earned {
+            background: var(--accent);
+            filter: grayscale(0%);
+            opacity: 1;
+            box-shadow: 0 0 15px var(--accent);
+            animation: badgePop 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .badge-tooltip {
+            position: absolute;
+            bottom: -25px;
+            font-size: 10px;
+            background: var(--text-dark);
+            color: white;
+            padding: 2px 6px;
+            border-radius: 4px;
+            white-space: nowrap;
+            opacity: 0;
+            transition: opacity 0.3s;
+            pointer-events: none;
+        }
+        .badge:hover .badge-tooltip { opacity: 1; }
+        
+        @keyframes badgePop {
+            0% { transform: scale(0.5) rotate(-20deg); }
+            50% { transform: scale(1.3) rotate(10deg); }
+            100% { transform: scale(1) rotate(0deg); }
+        }
+
+        /* Badge Notification Overlay */
+        .badge-notify {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-100px);
+            background: var(--primary);
+            color: white;
+            padding: 10px 20px;
+            border: var(--border-thick);
+            border-radius: 50px;
+            font-weight: 800;
+            box-shadow: var(--shadow-hard);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .badge-notify.show { transform: translateX(-50%) translateY(0); }
+
+        /* === MODAL FEEDBACK === */
+        .modal-overlay {
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(20, 33, 61, 0.9);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            z-index: 100;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        .modal-overlay.show { opacity: 1; }
+        
+        .modal-content {
+            background: white;
+            border: var(--border-thick);
+            border-radius: 24px;
+            padding: 25px;
+            text-align: center;
+            width: 100%;
+            max-width: 400px;
+            box-shadow: 8px 8px 0px var(--secondary);
+            transform: translateY(30px);
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        .modal-overlay.show .modal-content { transform: translateY(0); }
+        
+        .fb-icon { font-size: 60px; margin-bottom: 10px; }
+        .theory-box {
+            background: var(--bg-main);
+            border: 2px dashed var(--text-dark);
+            padding: 15px;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 700;
+            margin: 15px 0;
+            text-align: left;
+        }
+        
+        .impact-pill {
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-weight: 900;
+            border: 2px solid var(--text-dark);
+            margin: 5px;
+        }
+
+        /* === FLOATING TEXT ANIMATION === */
+        .float-text {
+            position: fixed;
+            font-weight: 900;
+            font-size: 24px;
+            text-shadow: 2px 2px 0 #fff, -2px -2px 0 #fff, 2px -2px 0 #fff, -2px 2px 0 #fff;
+            pointer-events: none;
+            z-index: 999;
+            animation: floatUp 1s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+        @keyframes floatUp {
+            0% { opacity: 1; transform: translateY(0) scale(1); }
+            100% { opacity: 0; transform: translateY(-50px) scale(1.5); }
+        }
+
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    
+    <!-- NOTIFIKASI BADGE UNLOCK -->
+    <div class="badge-notify" id="badge-notify">
+        <span id="bn-icon">🏅</span> 
+        <span id="bn-text">Badge Terbuka!</span>
+    </div>
+
+    <!-- ================= SCREEN 1: GATEWAY ================= -->
+    <div id="screen-login" class="screen active">
+        <div class="hero-icon">🌡️</div>
+        <h1 class="text-center" style="color: var(--primary); font-size: 32px;">The Leader's Thermostat</h1>
+        
+        <div class="hook-box">
+            "Kenapa tim yang biasanya hebat bisa jadi paling rapuh saat krisis datang? Jawabannya ada pada satu 'lingkaran' yang harus Anda jaga."
+        </div>
+
+        <div class="input-group">
+            <label>Nama Leader</label>
+            <input type="text" id="input-name" placeholder="Ketik nama Anda..." required>
+        </div>
+        
+        <div class="input-group">
+            <label>Nomor Induk Karyawan (NIK)</label>
+            <input type="text" id="input-nik" placeholder="Ketik NIK Anda..." required>
+        </div>
+        
+        <button class="btn btn-secondary" onclick="goToBriefing()">Lanjutkan 🚀</button>
+        
+        <div class="footer">Education & Training Dept. © 2026</div>
+    </div>
+
+    <!-- ================= SCREEN 2: BRIEFING ================= -->
+    <div id="screen-briefing" class="screen">
+        <h1 style="color: var(--secondary);">Mission Briefing</h1>
+        <p style="font-weight: 700; margin-bottom: 15px;">Selamat datang, <span id="display-name" style="color: var(--primary); font-size:18px;">Leader</span>!</p>
+        <p style="font-weight: 600; margin-bottom: 20px;">Tim Anda sedang dilanda <strong>"Badai Eksternal"</strong> (krisis operasional & target mendadak). Anggota tim mulai panik, <em>Amigdala</em> mereka aktif, dan fokus mereka buyar.</p>
+        
+        <div class="objective-box">
+            <h3>🎯 Objektif Misi Anda:</h3>
+            <ul>
+                <li>Jaga 🛡️ <strong>Circle of Safety</strong> (Lingkaran Keamanan) setinggi mungkin.</li>
+                <li>Atur 🌡️ <strong>Suhu Stres</strong> di level ideal (~50%). Jangan apatis, jangan burnout.</li>
+            </ul>
+            <p style="margin-top: 15px; font-size: 13px;"><em>Gunakan teknik Emotional Reframing & berikan Micro-Certainty untuk menyelamatkan tim!</em></p>
+        </div>
+
+        <button class="btn btn-accent" onclick="startGame()">Mulai Simulasi ▶</button>
+        <button class="btn" style="background: white; color: var(--text-dark);" onclick="switchScreen('screen-login')">Kembali</button>
+    </div>
+
+    <!-- ================= SCREEN 3: GAMEPLAY ================= -->
+    <div id="screen-game" class="screen">
+        <div class="game-header">
+            <div style="font-size: 18px; font-weight: 900;">SKOR: <span id="score-val" style="color: var(--accent);">0</span></div>
+            <button class="btn-icon" id="btn-mute" onclick="toggleMute()">🔊</button>
+        </div>
+
+        <div class="progress-wrapper">
+            <span>Progress:</span>
+            <div class="progress-container">
+                <div class="progress-bar" id="progress-bar"></div>
+            </div>
+            <span id="progress-text">1/10</span>
+        </div>
+
+        <!-- Indikator Heifetz & Sinek -->
+        <div class="stats-grid">
+            <div class="stat-card safety">
+                <div>🛡️ Keamanan</div>
+                <div class="stat-val" id="stat-safety">50%</div>
+            </div>
+            <div class="stat-card stress">
+                <div>🌡️ Suhu Stres</div>
+                <div class="stat-val" id="stat-stress" style="color: var(--secondary);">50%</div>
+            </div>
+        </div>
+
+        <!-- Badges Earned Display -->
+        <div class="badges-wrapper">
+            <div class="badge" id="badge-1"><div class="badge-tooltip">Halfway Hero</div>🥉</div>
+            <div class="badge" id="badge-2"><div class="badge-tooltip">Master Reframing</div>🏅</div>
+            <div class="badge" id="badge-3"><div class="badge-tooltip">Ultimate Protector</div>🏆</div>
+        </div>
+
+        <div class="story-context" id="story-context">Hari 1: Awal Badai</div>
+        
+        <div class="scenario-card" id="scenario-text">
+            Memuat skenario...
+        </div>
+
+        <button class="hint-btn" onclick="toggleHint()">💡 Butuh Bantuan Teori? (Klik)</button>
+        <div class="hint-content" id="hint-text">
+            Hint: ...
+        </div>
+
+        <div id="choices-container">
+            <!-- Buttons appended via JS -->
+        </div>
+    </div>
+
+    <!-- ================= SCREEN 4: DEBRIEF (RESULT) ================= -->
+    <div id="screen-result" class="screen">
+        <h1 class="text-center" style="font-size: 60px; margin-bottom: 0;">🏁</h1>
+        <h2 class="text-center" style="color: var(--primary);">Simulasi Selesai!</h2>
+        
+        <div style="background: white; padding: 25px 20px; border: var(--border-thick); border-radius: 20px; margin: 20px 0; box-shadow: var(--shadow-hard);">
+            <h3 class="text-center" style="border-bottom: 3px dashed var(--text-dark); padding-bottom:15px;">Rapor Kepemimpinan</h3>
+            
+            <div style="font-size: 20px; font-weight: 900; text-align: center; margin: 15px 0;">
+                Skor Akhir: <span id="res-score" style="color: var(--secondary); font-size: 32px;">0</span>
+            </div>
+            
+            <div class="stats-grid" style="margin-bottom: 15px;">
+                <div class="stat-card safety">🛡️ <span id="res-safety">0%</span></div>
+                <div class="stat-card stress">🌡️ <span id="res-stress">0%</span></div>
+            </div>
+            
+            <div id="res-feedback" style="padding: 15px; background: var(--bg-main); border: 2px solid var(--text-dark); border-radius: 12px; font-weight: 700; font-size: 14px; line-height: 1.6;">
+                Feedback here...
+            </div>
+        </div>
+
+        <button class="btn btn-success" style="background: var(--success);" onclick="location.reload()">🔄 Main Lagi</button>
+        <div class="footer">Education & Training Dept. © 2026</div>
+    </div>
+
+    <!-- ================= MODAL FEEDBACK (ABSOLUTE) ================= -->
+    <div class="modal-overlay" id="feedback-modal">
+        <div class="modal-content">
+            <div class="fb-icon" id="fb-icon">✅</div>
+            <h2 id="fb-title">Tepat Sekali!</h2>
+            
+            <div>
+                <span class="impact-pill" id="fb-impact-sf" style="background: #e0fbfc;">🛡️ +10</span>
+                <span class="impact-pill" id="fb-impact-st" style="background: #ffe5ec;">🌡️ -10</span>
+            </div>
+
+            <div class="theory-box">
+                <span style="color: var(--primary); font-weight: 900; display:block; margin-bottom: 5px;">📚 Tinjauan Teori:</span>
+                <span id="fb-theory">Penjelasan teori...</span>
+            </div>
+            
+            <button class="btn btn-secondary" onclick="nextQuestion()">Lanjutkan ⏭</button>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    /* =========================================
+       AUDIO SYSTEM (Web Audio API - Sangat Ringan)
+    ========================================= */
+    let audioCtx;
+    let isMuted = false;
+    let isBgmPlaying = false;
+    let bgmInterval;
+    let step = 0;
+
+    // Frequencies for notes (Tangga Nada)
+    const N = {
+        C3: 130.81, D3: 146.83, E3: 164.81, F3: 174.61, G3: 196.00, A3: 220.00, B3: 246.94,
+        C4: 261.63, D4: 293.66, E4: 329.63, F4: 349.23, G4: 392.00, A4: 440.00, B4: 493.88,
+        C5: 523.25, D5: 587.33, E5: 659.25, F5: 698.46, G5: 783.99, A5: 880.00, B5: 987.77,
+        C6: 1046.50
+    };
+
+    // Melody & Bassline arrays (Sequence Retro 8-bit Ceria)
+    const melodySeq = [
+        N.C5, 0, N.E5, 0, N.G5, 0, N.E5, 0, N.C6, 0, N.G5, 0, N.E5, 0, N.C5, 0,
+        N.F5, 0, N.A5, 0, N.C6, 0, N.A5, 0, N.F5, 0, N.C5, 0, N.A4, 0, N.F4, 0,
+        N.G4, 0, N.B4, 0, N.D5, 0, N.B4, 0, N.G5, 0, N.D5, 0, N.B4, 0, N.G4, 0,
+        N.C5, 0, N.E5, 0, N.G5, 0, N.E5, 0, N.C5, 0, 0, 0, 0, 0, 0, 0
+    ];
+
+    const bassSeq = [
+        N.C3, 0, 0, N.C3, 0, 0, N.C3, 0, N.C3, 0, 0, N.C3, 0, 0, N.C3, 0,
+        N.F3, 0, 0, N.F3, 0, 0, N.F3, 0, N.F3, 0, 0, N.F3, 0, 0, N.F3, 0,
+        N.G3, 0, 0, N.G3, 0, 0, N.G3, 0, N.G3, 0, 0, N.G3, 0, 0, N.G3, 0,
+        N.C3, 0, 0, N.C3, 0, 0, N.C3, 0, N.C3, 0, 0, N.C3, 0, 0, N.C3, 0
+    ];
+
+    function initAudio() {
+        if (!audioCtx) {
+            const AudioContext = window.AudioContext || window.webkitAudioContext;
+            audioCtx = new AudioContext();
+        }
+        if (audioCtx.state === 'suspended') { audioCtx.resume(); }
+        
+        isBgmPlaying = true;
+        if(bgmInterval) clearInterval(bgmInterval);
+        
+        // Tempo BGM (sekitar 130 BPM)
+        bgmInterval = setInterval(playBgmStep, 150); 
+    }
+
+    function playBgmStep() {
+        if (!isBgmPlaying || isMuted || !audioCtx) return;
+
+        let mNote = melodySeq[step % melodySeq.length];
+        let bNote = bassSeq[step % bassSeq.length];
+
+        // Melodi Utama (Square wave untuk efek 8-bit retro)
+        if (mNote) playTone(mNote, 'square', 0.04, 0.1);
+        
+        // Bassline (Triangle wave agar lebih membulat di bawah)
+        if (bNote) playTone(bNote, 'triangle', 0.15, 0.2);
+        
+        // Hi-hat Drum (White noise setiap nada ganjil untuk beat)
+        if (step % 2 !== 0) playNoise(0.02, 0.02);
+
+        step++;
+    }
+
+    function playTone(freq, type, vol, duration) {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        
+        gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+    }
+    
+    function playNoise(vol, duration) {
+        const bufferSize = audioCtx.sampleRate * duration;
+        const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+            data[i] = Math.random() * 2 - 1; // Generate white noise
+        }
+        const noise = audioCtx.createBufferSource();
+        noise.buffer = buffer;
+        const gain = audioCtx.createGain();
+        gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        noise.connect(gain);
+        gain.connect(audioCtx.destination);
+        noise.start();
+    }
+
+    function toggleMute() {
+        isMuted = !isMuted;
+        document.getElementById('btn-mute').innerText = isMuted ? '🔇' : '🔊';
+    }
+
+    function playSFX(type) {
+        if(!audioCtx || isMuted) return;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        if(type === 'correct') {
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(800, audioCtx.currentTime);
+            osc.frequency.exponentialRampToValueAtTime(1200, audioCtx.currentTime + 0.1);
+            gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
+            osc.start(); osc.stop(audioCtx.currentTime + 0.3);
+        } else if (type === 'wrong') {
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(200, audioCtx.currentTime);
+            osc.frequency.exponentialRampToValueAtTime(100, audioCtx.currentTime + 0.3);
+            gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.4);
+            osc.start(); osc.stop(audioCtx.currentTime + 0.4);
+        } else if (type === 'badge') {
+            osc.type = 'square';
+            osc.frequency.setValueAtTime(523.25, audioCtx.currentTime); // C5
+            osc.frequency.setValueAtTime(659.25, audioCtx.currentTime + 0.1); // E5
+            osc.frequency.setValueAtTime(783.99, audioCtx.currentTime + 0.2); // G5
+            osc.frequency.setValueAtTime(1046.50, audioCtx.currentTime + 0.3); // C6
+            gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+            gain.gain.linearRampToValueAtTime(0, audioCtx.currentTime + 0.6);
+            osc.start(); osc.stop(audioCtx.currentTime + 0.6);
+        }
+    }
+
+    /* =========================================
+       DATABASE SOAL (10 Soal - IP10.1 & IP10.2)
+    ========================================= */
+    const questions = [
+        {
+            story: "Hari 1: Badai Tiba-tiba",
+            text: "Krisis! Ada kebijakan dadakan dari Head Office (HO). Target KPI tim dinaikkan drastis bulan ini padahal operasional sedang berantakan. Tim Anda terlihat terkejut, pucat dan lesu. Apa respon pertama Anda?",
+            hint: "Teori IP 10.1: Krisis eksternal (dari HO) memicu Amigdala. Tugas utama leader adalah menjaga tenda (Circle of Safety), bukan malah menekan.",
+            choices: [
+                { text: "A. 'Target naik itu biasa. Pokoknya kerja lebih keras. Kalau ga achieve, kita semua yang kena SP!'", isCorrect: false, sfChange: -20, stChange: +30, msg: "Tenda Bocor! Leader ikut panik dan menekan tim (bahaya internal). Amigdala tim aktif (mode cari selamat), memicu stres komunal." },
+                { text: "B. 'Jujur, saya juga merasa berat dengan target ini. Tapi ini tantangan buat kita naik level. Hari ini kita fokus rapikan data klien prioritas dulu.'", isCorrect: true, sfChange: +15, stChange: -5, msg: "Tepat! Anda melakukan Validasi emosi ('saya juga merasa berat'), Pivot/Reframing, dan memberikan Micro-Certainty (fokus klien prioritas)." },
+                { text: "C. 'Ya udahlah, pasrah aja. Emang HO kadang ga masuk akal. Santai aja gausah dipikirin.'", isCorrect: false, sfChange: -10, stChange: -30, msg: "Suhu Terlalu Dingin! Tim menjadi apatis. Sesuai teori Heifetz, leader gagal mengarahkan fokus energi tim untuk produktif." }
+            ]
+        },
+        {
+            story: "Hari 2: Briefing Pagi yang Tegang",
+            text: "Keesokan harinya di sesi Briefing pagi, tim masih terlihat tegang dan defensif gara-gara target kemarin. Bagaimana Anda membuka sesi briefing ini?",
+            hint: "Teori IP 10.1 (Call to Action): Gunakan pertanyaan yang menumbuhkan rasa perlindungan dari atasan.",
+            choices: [
+                { text: "A. Membacakan ulang angka target baru agar mereka sadar seberapa jauh ketertinggalan mereka.", isCorrect: false, sfChange: -15, stChange: +20, msg: "Bahaya! Menuntut hasil teknis instan mematikan Prefrontal Cortex (otak logika) mereka." },
+                { text: "B. Bertanya: 'Tantangan apa yang paling berat yang kalian rasakan minggu ini, dan apa yang bisa saya bantu mempermudah kerja kalian?'", isCorrect: true, sfChange: +20, stChange: -10, msg: "Luar biasa! Pertanyaan ini menambal retak pada 'Circle of Safety'. Tim merasa didengar dan atasan hadir sebagai 'Holding Environment'." },
+                { text: "C. Langsung membagikan tugas harian dengan cepat tanpa basa-basi.", isCorrect: false, sfChange: -5, stChange: +10, msg: "Mengabaikan emosi tim membuat kegelisahan menumpuk. Leader gagal mengatur 'Thermostat' emosi." }
+            ]
+        },
+        {
+            story: "Hari 4: Kesalahan Akibat Kepanikan",
+            text: "Karena terburu-buru mengejar target, salah satu staf melakukan kesalahan fatal yang melanggar SOP. Ia sangat ketakutan menunggu reaksi Anda.",
+            hint: "Teori IP 10.2: Emotional Reframing. Bedakan antara kesalahan karena kelalaian vs tekanan sistem.",
+            choices: [
+                { text: "A. Memanggilnya di depan tim lain dan memarahinya keras agar menjadi pelajaran bagi yang lain.", isCorrect: false, sfChange: -30, stChange: +40, msg: "Fatal! Menyalahkan individu di publik menghancurkan Lingkaran Keamanan. Anggota lain akan takut berinisiatif (cari aman)." },
+                { text: "B. Memanggilnya empat mata. Mengatakan: 'Kesalahan sudah terjadi. Mari kita lihat ini sebagai celah sistem. Apa yang bisa kita perbaiki sekarang?'", isCorrect: true, sfChange: +15, stChange: -10, msg: "Tepat! Reframing kepanikan menjadi perbaikan obyektif. Anda menjaga rasa aman namun tetap berfokus pada solusi operasional." },
+                { text: "C. Mengabaikan kesalahannya agar dia tidak tambah down.", isCorrect: false, sfChange: -10, stChange: -15, msg: "Suhu turun tapi berbahaya. Standar kualitas harus dijaga (Heifetz: empati namun tegas)." }
+            ]
+        },
+        {
+            story: "Minggu 2: Gejala Penyakit Tim",
+            text: "Anda mendapati laporan bahwa beberapa anggota tim mulai memanipulasi data operasional (MPC/ABS - Asal Bapak Senang) demi terlihat mencapai target di sistem.",
+            hint: "Teori IP 10.1: Stres komunal membuat tim sibuk mencari jalan pintas (survival mode), bukan produktif murni.",
+            choices: [
+                { text: "A. Kumpulkan tim, nyatakan bahwa Anda mengerti tekanan ini berat, lalu minta mereka terbuka soal kendala sesungguhnya tanpa takut dihukum.", isCorrect: true, sfChange: +15, stChange: -15, msg: "Analisa tepat! Manipulasi (ABS) terjadi karena rasa takut. Membangun ulang rasa percaya di dalam tenda adalah solusi mendasarnya." },
+                { text: "B. Memberikan SP (Surat Peringatan) langsung kepada semua yang terlibat agar integritas terjaga.", isCorrect: false, sfChange: -20, stChange: +30, msg: "Ini memperparah Amigdala. Mereka akan mencari cara manipulasi yang lebih canggih agar tidak ketahuan Anda." },
+                { text: "C. Biarkan saja bulan ini, yang penting laporan Anda ke HO terlihat bagus.", isCorrect: false, sfChange: -25, stChange: -10, msg: "Leader gagal melindungi integritas tim. Produktivitas palsu akan menghancurkan perusahaan." }
+            ]
+        },
+        {
+            story: "Minggu 2: Sistem Down",
+            text: "Krisis bertambah parah. Sistem IT dari pusat down selama berjam-jam. Pelanggan komplain, staf lapangan kebingungan dan mulai saling lempar tanggung jawab.",
+            hint: "Teori IP 10.2: Berikan Micro-Certainty saat situasi makro tidak pasti.",
+            choices: [
+                { text: "A. Ikut menggerutu dan menyalahkan tim IT pusat di depan bawahan Anda.", isCorrect: false, sfChange: -10, stChange: +15, msg: "Salah! Menyalahkan pihak luar tidak memberi kejelasan, malah menyebarkan panik." },
+                { text: "B. 'Stop saling menyalahkan! Sistem down di luar kendali kita. Sekarang, layani klien dengan form manual. Urusan komplain HO, saya yang hadapi.'", isCorrect: true, sfChange: +15, stChange: -10, msg: "Brilian! Anda memberi 'Micro-Certainty' (langkah manual) dan pasang badan (Leaders Eat Last) sebagai pelindung." },
+                { text: "C. Minta tim istirahat total sampai sistem kembali normal.", isCorrect: false, sfChange: -15, stChange: -25, msg: "Menghilangkan stres 100% mematikan sense of crisis (suhu terlalu dingin)." }
+            ]
+        },
+        {
+            story: "Minggu 3: Kehilangan Motivasi",
+            text: "Staf terbaik Anda tiba-tiba terlihat putus asa. Ia berkata: 'Pak/Bu, mustahil kita capai target sebesar ini. Saya nyerah saja.'",
+            hint: "Teori IP 10.2 Langkah 3: Jangan berikan visi besar saat ekspektasi hancur. Beri kepastian kecil.",
+            choices: [
+                { text: "A. 'Kamu pasti bisa! Bulan depan kita pasti capai target kalau kamu rajin!'", isCorrect: false, sfChange: +5, stChange: 0, msg: "Itu motivasi kosong, bukan Micro-Certainty. Ekspektasi terlalu besar tidak diterima logika saat mental jatuh." },
+                { text: "B. 'Jangan lemah dong. Masa krisis gini menyerah.'", isCorrect: false, sfChange: -20, stChange: +15, msg: "Tidak ada validasi emosi. Ini malah menambah beban psikologis bawahan." },
+                { text: "C. 'Lupakan dulu target sebulan penuh. Hari ini, coba selesaikan 2 antrean dokumen ini saja. Kita jalan step by step.'", isCorrect: true, sfChange: +15, stChange: -15, msg: "Sempurna! Anda memberikan Micro-Certainty: tugas skala kecil yang PASTI bisa diselesaikan hari itu untuk mengembalikan rasa pegang kendali." }
+            ]
+        },
+        {
+            story: "Minggu 3: SOP Baru",
+            text: "HO kembali mengirimkan revisi SOP baru yang cukup rumit. Anda tahu tim akan menolak keras. Bagaimana Anda melakukan 'Pivot' (Pembingkaian Ulang)?",
+            hint: "Teori IP 10.2 Langkah 2: Ubah narasi negatif menjadi tantangan/kesempatan.",
+            choices: [
+                { text: "A. 'Aturan HO ya harus dijalankan. Jangan banyak protes, ikuti saja.'", isCorrect: false, sfChange: -15, stChange: +20, msg: "Sikap otoriter murni mengaktifkan 'bahaya dari dalam' tenda." },
+                { text: "B. 'SOP ini kelihatannya ribet di awal, tapi ini cara agar kerja harian kita tidak berantakan lagi ke depannya. Mari pelajari bareng.'", isCorrect: true, sfChange: +15, stChange: 0, msg: "Benar! (Langkah 2: The Pivot). Mengubah narasi dari 'menyusahkan' menjadi 'membantu merapikan kerja'." },
+                { text: "C. 'SOP baru ini emang bikin pusing. Gatau deh orang HO mikir apa.'", isCorrect: false, sfChange: -10, stChange: +5, msg: "Pemimpin yang larut dalam keluhan gagal menstabilkan emosi tim." }
+            ]
+        },
+        {
+            story: "Minggu 4: Ujian Sang Leader",
+            text: "Anda sendiri sudah sangat kelelahan memikul beban operasional ganda ini. Anda merasa marah, frustrasi, dan ingin meledak di depan tim Anda.",
+            hint: "Teori IP 10.1: Leader juga manusia, tetapi menumpahkan kekesalan mentah ke tim akan menghancurkan Holding Environment.",
+            choices: [
+                { text: "A. Melampiaskan kemarahan sesekali ke tim agar mereka sadar betapa lelahnya Anda berjuang untuk mereka.", isCorrect: false, sfChange: -30, stChange: +40, msg: "Meledak di depan tim menghancurkan Circle of Safety yang sudah susah payah Anda bangun." },
+                { text: "B. Menyadari emosi (self-awareness), menepi sejenak untuk menenangkan diri, lalu kembali memimpin secara objektif.", isCorrect: true, sfChange: +10, stChange: -5, msg: "Pengendalian diri mantap. Krisis adalah sinyal bahwa leader harus makin kuat secara emosional." },
+                { text: "C. Meninggalkan kantor begitu saja tanpa kabar untuk healing.", isCorrect: false, sfChange: -20, stChange: +20, msg: "Tim merasa ditinggalkan tanpa pelindung. Amigdala mereka semakin aktif karena kebingungan arah." }
+            ]
+        },
+        {
+            story: "Minggu 4: Terlalu Nyaman",
+            text: "Sistem baru mulai jalan. Namun Anda melihat suhu stres tim Anda justru terlalu rendah; mereka mengobrol santai berlebihan dan kerja sangat lambat meski antrean masih panjang.",
+            hint: "Teori IP 10.1 (Heifetz): Suhu stres tidak boleh terlalu dingin/apatis. Leader harus 'mengatur suhu' ke level optimal.",
+            choices: [
+                { text: "A. Mengingatkan mereka dengan tegas soal antrean dan menetapkan target waktu penyelesaian jangka pendek hari ini.", isCorrect: true, sfChange: 0, stChange: +15, msg: "Tepat (Teori Heifetz)! Jika suhu terlalu dingin (apatis), tugas leader adalah memanaskannya sedikit agar produktivitas tajam kembali." },
+                { text: "B. Membiarkan saja sebagai 'hadiah' karena mereka sukses melewati awal krisis kemarin.", isCorrect: false, sfChange: 0, stChange: -15, msg: "Membiarkan di zona nyaman terlalu lama merusak standar performa operasional." },
+                { text: "C. Menggebrak meja dan mengancam memotong insentif mereka semua.", isCorrect: false, sfChange: -20, stChange: +30, msg: "Menaikkan suhu dengan ancaman meledak-ledak merusak rasa aman (Circle of Safety)." }
+            ]
+        },
+        {
+            story: "Akhir Bulan: Evaluasi",
+            text: "Akhir bulan tiba. Berkat keamanan yang Anda jaga, tim bekerja kreatif dan jujur menambal banyak masalah, walau target angka belum 100% tercapai. Momen evaluasi:",
+            hint: "Penutup IP 10.1 & 10.2: Produktivitas bukan sekadar angka instan, tapi tentang membangun mental tangguh.",
+            choices: [
+                { text: "A. Memarahi habis-habisan karena gagal 100%, agar bulan depan kerja lebih giat.", isCorrect: false, sfChange: -20, stChange: +30, msg: "Semua usaha Reframing sebulan hancur sia-sia. Ketakutan bukan bahan bakar motivasi jangka panjang." },
+                { text: "B. Mengapresiasi ketangguhan mental mereka selama krisis, mengevaluasi proses dengan data objektif, dan menyusun strategi bulan depan.", isCorrect: true, sfChange: +20, stChange: 0, msg: "Sempurna! Leader sejati merayakan ketangguhan, menjaga tenda (Circle of Safety), sambil tetap mengejar performa teknis." },
+                { text: "C. Langsung membagikan tugas baru tanpa membahas pencapaian bulan ini.", isCorrect: false, sfChange: -10, stChange: +20, msg: "Tim merasa usahanya tak dihargai. Tenda perlindungan perlahan menipis." }
+            ]
+        }
+    ];
+
+    /* =========================================
+       STATE & LOGIC
+    ========================================= */
+    let pName = "";
+    let pNIK = "";
+    let currentQ = 0;
+    let score = 0;
+    let safety = 50; 
+    let stress = 50; 
+    let badgesEarned = 0;
+
+    function switchScreen(screenId) {
+        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+        document.getElementById(screenId).classList.add('active');
+        window.scrollTo(0,0);
+    }
+
+    function goToBriefing() {
+        const name = document.getElementById('input-name').value.trim();
+        const nik = document.getElementById('input-nik').value.trim();
+        if(!name || !nik) {
+            alert('Lengkapi Nama dan NIK terlebih dahulu ya!');
+            return;
+        }
+        pName = name;
+        pNIK = nik;
+        document.getElementById('display-name').innerText = pName;
+        switchScreen('screen-briefing');
+    }
+
+    function startGame() {
+        initAudio();
+        isBgmPlaying = true;
+        currentQ = 0;
+        score = 0;
+        safety = 50;
+        stress = 50;
+        badgesEarned = 0;
+        document.querySelectorAll('.badge').forEach(b => b.classList.remove('earned'));
+        switchScreen('screen-game');
+        renderQuestion();
+    }
+
+    function renderQuestion() {
+        updateHUD();
+        
+        const q = questions[currentQ];
+        document.getElementById('story-context').innerText = q.story;
+        document.getElementById('scenario-text').innerText = `${currentQ + 1}/10 - ${q.text}`;
+        
+        // Setup Hint
+        const hintContent = document.getElementById('hint-text');
+        hintContent.style.display = 'none';
+        hintContent.innerText = q.hint;
+        
+        const choicesDiv = document.getElementById('choices-container');
+        choicesDiv.innerHTML = '';
+        
+        q.choices.forEach((c, index) => {
+            const btn = document.createElement('button');
+            btn.className = 'choice-btn';
+            btn.innerText = c.text;
+            btn.onclick = (e) => handleChoice(index, e);
+            choicesDiv.appendChild(btn);
+        });
+    }
+
+    function toggleHint() {
+        const hintContent = document.getElementById('hint-text');
+        hintContent.style.display = hintContent.style.display === 'none' ? 'block' : 'none';
+    }
+
+    function handleChoice(choiceIdx, event) {
+        const q = questions[currentQ];
+        const c = q.choices[choiceIdx];
+        
+        // Floating Point Animation relative to click
+        showFloatingPoint(event.clientX, event.clientY, c.isCorrect ? "+10 Poin" : "-5 Poin", c.isCorrect);
+
+        if(c.isCorrect) {
+            score += 10;
+            playSFX('correct');
+        } else {
+            score = Math.max(0, score - 5);
+            playSFX('wrong');
+        }
+
+        safety += c.sfChange;
+        stress += c.stChange;
+        
+        // Batas 0-100
+        safety = Math.max(0, Math.min(100, safety));
+        stress = Math.max(0, Math.min(100, stress));
+
+        updateHUD();
+        checkBadges();
+        showFeedback(c.isCorrect, c.msg, c.sfChange, c.stChange);
+    }
+
+    function showFloatingPoint(x, y, text, isCorrect) {
+        const animEl = document.createElement('div');
+        animEl.className = 'float-text';
+        animEl.innerText = text;
+        animEl.style.color = isCorrect ? 'var(--success)' : 'var(--danger)';
+        animEl.style.left = (x - 20) + 'px';
+        animEl.style.top = y + 'px';
+        document.body.appendChild(animEl);
+        setTimeout(() => animEl.remove(), 1000);
+    }
+
+    function updateHUD() {
+        document.getElementById('score-val').innerText = score;
+        document.getElementById('stat-safety').innerText = safety + '%';
+        
+        let stLabel = "";
+        if(stress > 70) { stLabel = "🔥"; document.getElementById('stat-stress').style.color = "var(--danger)";}
+        else if(stress < 35) { stLabel = "❄️"; document.getElementById('stat-stress').style.color = "var(--info)"; }
+        else { stLabel = "✅"; document.getElementById('stat-stress').style.color = "var(--success)"; }
+        
+        document.getElementById('stat-stress').innerText = stress + '% ' + stLabel;
+
+        const progressPercent = ((currentQ) / 10) * 100;
+        document.getElementById('progress-bar').style.width = progressPercent + '%';
+        document.getElementById('progress-text').innerText = `${currentQ} / 10`;
+    }
+
+    function checkBadges() {
+        // Logika unlock badge
+        if(currentQ === 4 && score >= 40 && badgesEarned < 1) { unlockBadge(1, 'Halfway Hero (5 Benar)'); }
+        if(currentQ === 7 && score >= 70 && badgesEarned < 2) { unlockBadge(2, 'Master Reframing'); }
+    }
+
+    function unlockBadge(num, title) {
+        badgesEarned = num;
+        document.getElementById('badge-' + num).classList.add('earned');
+        
+        const notify = document.getElementById('badge-notify');
+        document.getElementById('bn-text').innerText = "Badge Terbuka: " + title;
+        notify.classList.add('show');
+        playSFX('badge');
+        setTimeout(() => { notify.classList.remove('show'); }, 3000);
+    }
+
+    function showFeedback(isCorrect, theoryMsg, sf, st) {
+        const modal = document.getElementById('feedback-modal');
+        document.getElementById('fb-icon').innerText = isCorrect ? '🎯' : '⚠️';
+        document.getElementById('fb-title').innerText = isCorrect ? 'Tindakan Tepat!' : 'Lingkaran Terancam!';
+        document.getElementById('fb-title').style.color = isCorrect ? 'var(--success)' : 'var(--danger)';
+        document.getElementById('fb-theory').innerText = theoryMsg;
+        
+        let sfEl = document.getElementById('fb-impact-sf');
+        let stEl = document.getElementById('fb-impact-st');
+        
+        sfEl.innerText = `🛡️ Keamanan ${sf > 0 ? '+'+sf : sf}`;
+        sfEl.style.color = sf > 0 ? "var(--success)" : "var(--danger)";
+        sfEl.style.borderColor = sf > 0 ? "var(--success)" : "var(--danger)";
+        
+        stEl.innerText = `🌡️ Stres ${st > 0 ? '+'+st : st}`;
+        // Stress naik = bahaya (merah). Turun menuju ideal (hijau)
+        stEl.style.color = st > 0 ? "var(--danger)" : "var(--success)";
+        stEl.style.borderColor = st > 0 ? "var(--danger)" : "var(--success)";
+        
+        modal.style.display = 'flex';
+        setTimeout(() => modal.classList.add('show'), 10);
+    }
+
+    function nextQuestion() {
+        const modal = document.getElementById('feedback-modal');
+        modal.classList.remove('show');
+        setTimeout(() => {
+            modal.style.display = 'none';
+            currentQ++;
+            if(currentQ < questions.length) {
+                renderQuestion();
+            } else {
+                finishGame();
+            }
+        }, 300);
+    }
+
+    function finishGame() {
+        isBgmPlaying = false;
+        
+        // Mematikan interval musik pada versi baru
+        if (bgmInterval) clearInterval(bgmInterval);
+
+        document.getElementById('progress-bar').style.width = '100%';
+        
+        switchScreen('screen-result');
+        document.getElementById('res-score').innerText = score;
+        document.getElementById('res-safety').innerText = safety + '%';
+        document.getElementById('res-stress').innerText = stress + '%';
+
+        let fbDiv = document.getElementById('res-feedback');
+        
+        // Final Badge & Debrief
+        if(safety >= 80 && stress >= 40 && stress <= 65) {
+            document.getElementById('badge-3').classList.add('earned');
+            fbDiv.innerHTML = `🌟 <strong>Luar Biasa, ${pName}!</strong> Anda telah membuktikan diri sebagai "Holding Environment" sejati. Anda menguasai Emotional Reframing dan mampu menjaga produktivitas tim walau krisis melanda.`;
+            fbDiv.style.borderColor = "var(--success)";
+            playSFX('badge'); 
+        } else if (safety < 50) {
+            fbDiv.innerHTML = `⚠️ <strong>Evaluasi, ${pName}:</strong> Tenda perlindungan Anda bocor. Ingat, saat krisis eksternal menekan, jangan menjadi sumber ketakutan internal. Terapkan Validasi dan Micro-Certainty sebelum menuntut target.`;
+            fbDiv.style.borderColor = "var(--danger)";
+        } else {
+            fbDiv.innerHTML = `👍 <strong>Kerja Bagus, ${pName}:</strong> Anda cukup baik menjaga keamanan tim, namun kendali Thermostat (suhu stres) perlu diperbaiki. Pastikan mereka tidak terlalu apatis (suhu rendah) dan tidak burnout (suhu tinggi).`;
+            fbDiv.style.borderColor = "var(--accent)";
+        }
+    }
+</script>
+
+</body>
+</html>
